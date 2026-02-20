@@ -1,0 +1,485 @@
+/* Main Content */
+.main-content {
+margin-left: var(--sidebar-width);
+min-height: 100vh;
+}
+
+.top-bar {
+background: var(--dark-card);
+border-bottom: 1px solid var(--dark-border);
+background: var(--bg-card);
+border-bottom: 1px solid var(--border-color);
+padding: 1rem 1.5rem;
+display: flex;
+justify-content: space-between;
+align-items: center;
+position: sticky;
+top: 0;
+z-index: 100;
+}
+
+.content {
+padding: 1.5rem;
+}
+
+/* Sidebar */
+.sidebar {
+position: fixed;
+left: 0;
+top: 0;
+bottom: 0;
+width: var(--sidebar-width);
+background: var(--bg-card);
+border-right: 1px solid var(--border-color);
+z-index: 1000;
+overflow-y: auto;
+}
+
+.sidebar-header {
+padding: 1.5rem;
+border-bottom: 1px solid var(--border-color);
+}
+
+.sidebar-nav {
+padding: 1rem 0;
+}
+
+.nav-section {
+padding: 0.5rem 1.5rem;
+font-size: 0.7rem;
+color: var(--text-muted);
+text-transform: uppercase;
+letter-spacing: 0.1em;
+}
+
+.nav-link {
+display: flex;
+align-items: center;
+gap: 0.75rem;
+padding: 0.75rem 1.5rem;
+color: var(--text-muted);
+transition: all 0.2s;
+border-left: 3px solid transparent;
+}
+
+.nav-link:hover,
+.nav-link.active {
+background: rgba(102, 126, 234, 0.1);
+color: var(--primary);
+border-left-color: var(--primary);
+}
+
+.nav-link i {
+width: 20px;
+text-align: center;
+}
+
+/* Cards */
+.stat-card {
+background: var(--dark-card);
+border: 1px solid var(--dark-border);
+border-radius: 12px;
+padding: 1.25rem;
+transition: all 0.3s;
+}
+
+.stat-card:hover {
+transform: translateY(-2px);
+border-color: var(--primary);
+}
+
+.stat-icon {
+width: 48px;
+height: 48px;
+border-radius: 10px;
+display: flex;
+align-items: center;
+justify-content: center;
+font-size: 1.25rem;
+}
+
+.stat-icon.primary {
+background: rgba(102, 126, 234, 0.2);
+color: var(--primary);
+}
+
+.stat-icon.success {
+background: rgba(16, 185, 129, 0.2);
+color: var(--success);
+}
+
+.stat-icon.warning {
+background: rgba(245, 158, 11, 0.2);
+color: var(--warning);
+}
+
+.stat-icon.danger {
+background: rgba(239, 68, 68, 0.2);
+color: var(--danger);
+}
+
+/* Tables */
+.data-table {
+background: var(--dark-card);
+border: 1px solid var(--dark-border);
+border-radius: 12px;
+overflow: hidden;
+}
+
+.data-table th {
+background: var(--table-header-bg);
+color: var(--text-muted);
+font-weight: 500;
+font-size: 0.75rem;
+text-transform: uppercase;
+padding: 1rem;
+border-bottom: 1px solid var(--dark-border);
+}
+
+.data-table td {
+padding: 1rem;
+border-bottom: 1px solid var(--dark-border);
+vertical-align: middle;
+}
+
+.data-table tr:hover td {
+background: rgba(102, 126, 234, 0.05);
+}
+
+/* Badges */
+.badge-status {
+padding: 0.35rem 0.75rem;
+border-radius: 20px;
+font-size: 0.75rem;
+font-weight: 500;
+}
+
+.badge-pending {
+background: rgba(245, 158, 11, 0.2);
+color: #fbbf24;
+}
+
+.badge-confirmed {
+background: rgba(59, 130, 246, 0.2);
+color: #60a5fa;
+}
+
+.badge-processing {
+background: rgba(139, 92, 246, 0.2);
+color: #a78bfa;
+}
+
+.badge-shipped {
+background: rgba(6, 182, 212, 0.2);
+color: #22d3ee;
+}
+
+.badge-delivered {
+background: rgba(16, 185, 129, 0.2);
+color: #34d399;
+}
+
+.badge-cancelled {
+background: rgba(239, 68, 68, 0.2);
+color: #f87171;
+}
+
+/* Buttons */
+.btn-primary-gradient {
+background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+border: none;
+color: white;
+}
+
+.btn-primary-gradient:hover {
+opacity: 0.9;
+color: white;
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+background: var(--dark-bg);
+border: 1px solid var(--dark-border);
+color: #e2e8f0;
+}
+
+.form-control:focus,
+.form-select:focus {
+background: var(--dark-bg);
+border-color: var(--primary);
+color: #e2e8f0;
+box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.2);
+}
+
+/* Notification Bell */
+.notification-bell {
+position: relative;
+color: #94a3b8;
+font-size: 1.25rem;
+cursor: pointer;
+}
+
+.notification-badge {
+position: absolute;
+top: -8px;
+right: -8px;
+background: var(--danger);
+color: white;
+font-size: 0.65rem;
+width: 18px;
+height: 18px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+}
+
+/* Charts */
+.chart-container {
+background: var(--dark-card);
+border: 1px solid var(--dark-border);
+border-radius: 12px;
+padding: 1.25rem;
+}
+
+/* Timeline */
+.order-timeline {
+display: flex;
+justify-content: space-between;
+position: relative;
+padding: 0 10px;
+}
+
+.order-timeline::before {
+content: '';
+position: absolute;
+top: 15px;
+left: 25px;
+right: 25px;
+height: 3px;
+background: var(--dark-border);
+}
+
+.timeline-step {
+display: flex;
+flex-direction: column;
+align-items: center;
+position: relative;
+z-index: 1;
+}
+
+.timeline-dot {
+width: 30px;
+height: 30px;
+border-radius: 50%;
+background: var(--dark-border);
+display: flex;
+align-items: center;
+justify-content: center;
+color: #64748b;
+margin-bottom: 8px;
+}
+
+.timeline-step.completed .timeline-dot {
+background: var(--success);
+color: white;
+}
+
+.timeline-step.active .timeline-dot {
+background: var(--primary);
+color: white;
+box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.3);
+}
+
+.timeline-label {
+font-size: 0.7rem;
+color: #64748b;
+text-align: center;
+}
+
+.timeline-step.completed .timeline-label,
+.timeline-step.active .timeline-label {
+color: #e2e8f0;
+}
+
+/* Animations */
+@keyframes pulse {
+
+0%,
+100% {
+opacity: 1;
+}
+
+50% {
+opacity: 0.5;
+}
+}
+
+.animate-pulse {
+animation: pulse 2s infinite;
+}
+
+/* Responsive */
+@media (max-width: 991px) {
+.sidebar {
+transform: translateX(-100%);
+}
+
+.sidebar.open {
+transform: translateX(0);
+}
+
+.main-content {
+margin-left: 0;
+}
+}
+</style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <a href="{% url 'dashboard' %}" class="text-decoration-none d-flex align-items-center gap-2">
+                <div class="stat-icon primary" style="width: 40px; height: 40px; font-size: 1rem;">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <span class="text-white fw-bold">ShopBot <span class="text-primary">Admin</span></span>
+            </a>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="nav-section">Main</div>
+            <a href="{% url 'dashboard' %}" class="nav-link {% if request.path == '/dashboard/' %}active{% endif %}">
+                <i class="fas fa-chart-pie"></i> Dashboard
+            </a>
+            <a href="{% url 'dashboard_orders' %}" class="nav-link {% if 'orders' in request.path %}active{% endif %}">
+                <i class="fas fa-shopping-bag"></i> Orders
+                {% if pending_orders %}<span class="badge bg-warning ms-auto">{{ pending_orders }}</span>{% endif %}
+            </a>
+            <a href="{% url 'dashboard_customers' %}"
+                class="nav-link {% if 'customers' in request.path %}active{% endif %}">
+                <i class="fas fa-users"></i> Customers
+            </a>
+
+            <div class="nav-section mt-3">Inventory</div>
+            <a href="{% url 'dashboard_products' %}"
+                class="nav-link {% if 'products' in request.path %}active{% endif %}">
+                <i class="fas fa-box"></i> Products
+            </a>
+            <a href="{% url 'dashboard_stock' %}" class="nav-link {% if 'stock' in request.path %}active{% endif %}">
+                <i class="fas fa-warehouse"></i> Stock Management
+            </a>
+
+            <div class="nav-section mt-3">Reports</div>
+            <a href="{% url 'dashboard_analytics' %}"
+                class="nav-link {% if 'analytics' in request.path %}active{% endif %}">
+                <i class="fas fa-chart-line"></i> Analytics
+            </a>
+            <a href="{% url 'dashboard_notifications' %}"
+                class="nav-link {% if 'notifications' in request.path %}active{% endif %}">
+                <i class="fas fa-bell"></i> Notifications
+                {% if unread_notifications %}<span class="badge bg-danger ms-auto">{{ unread_notifications }}</span>
+                {% endif %}
+            </a>
+
+            <div class="nav-section mt-3">Quick Links</div>
+            <a href="{% url 'home' %}" class="nav-link" target="_blank">
+                <i class="fas fa-comments"></i> Open Chatbot
+            </a>
+            <a href="/admin/" class="nav-link" target="_blank">
+                <i class="fas fa-cog"></i> Django Admin
+            </a>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="top-bar">
+            <div>
+                <h5 class="mb-0">{% block page_title %}Dashboard{% endblock %}</h5>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <button class="btn btn-link text-muted p-0" id="themeToggle" title="Toggle Theme">
+                    <i class="fas fa-moon" style="font-size: 1.25rem;"></i>
+                </button>
+                <a href="{% url 'dashboard_notifications' %}" class="notification-bell">
+                    <i class="fas fa-bell"></i>
+                    {% if unread_notifications %}<span class="notification-badge">{{ unread_notifications }}</span>
+                    {% endif %}
+                </a>
+                <div class="d-flex align-items-center gap-2">
+                    <div class="stat-icon primary" style="width: 36px; height: 36px; font-size: 0.9rem;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <span class="small">Admin</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Theme Toggle Logic
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+        const icon = themeToggle.querySelector('i');
+
+        // Check local storage
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme) {
+            body.setAttribute('data-bs-theme', currentTheme);
+            if (currentTheme === 'light') {
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+        }
+
+        themeToggle.addEventListener('click', () => {
+            if (body.getAttribute('data-bs-theme') === 'light') {
+                body.setAttribute('data-bs-theme', 'dark');
+                localStorage.setItem('theme', 'dark');
+                icon.classList.remove('fa-sun');
+                icon.classList.add('fa-moon');
+            } else {
+                body.setAttribute('data-bs-theme', 'light');
+                localStorage.setItem('theme', 'light');
+                icon.classList.remove('fa-moon');
+                icon.classList.add('fa-sun');
+            }
+        });
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Refresh stats every 30 seconds
+        setInterval(() => {
+            fetch('/dashboard/api/stats/')
+                .then(res => res.json())
+                .then(data => {
+                    const badge = document.querySelector('.notification-badge');
+                    if (badge) badge.textContent = data.unread_notifications;
+                });
+        }, 30000);
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

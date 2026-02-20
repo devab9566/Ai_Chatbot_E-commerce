@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopBot - AI E-Commerce Assistant</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --secondary-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --dark-bg: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-bg);
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 24px;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+        }
+
+        @keyframes messageSlide {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes typing {
+
+            0%,
+            60%,
+            100% {
+                transform: translateY(0);
+            }
+
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .feature-card:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+
+        .feature-icon {
+            width: 45px;
+            height: 45px;
+            background: var(--primary-gradient);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            color: white;
+        }
+
+        .chat-panel {
+            height: calc(100vh - 40px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: var(--primary-gradient);
+            border-radius: 24px 24px 0 0;
+        }
+
+        .bot-avatar {
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(102, 126, 234, 0.5) rgba(255, 255, 255, 0.05);
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.5);
+            border-radius: 3px;
+        }
+
+        .message {
+            animation: messageSlide 0.3s ease;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .message.bot .message-avatar {
+            background: var(--primary-gradient);
+        }
+
+        .message.user .message-avatar {
+            background: var(--secondary-gradient);
+        }
+
+        .message-content {
+            max-width: 75%;
+            padding: 12px 18px;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .message.bot .message-content {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.user .message-content {
+            background: var(--primary-gradient);
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 5px;
+            padding: 12px 18px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 18px;
+            width: fit-content;
+        }
+
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-indicator span:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-indicator span:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        .chat-input {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .chat-input:focus {
+            background: rgba(255, 255, 255, 0.15);
+            border-color: #667eea;
+            box-shadow: none;
+            color: white;
+        }
+
+        .chat-input::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        .send-btn {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-gradient);
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            color: white;
+        }
+
+        .quick-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.8rem;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .quick-btn:hover {
+            background: rgba(102, 126, 234, 0.3);
+            border-color: #667eea;
+            color: white;
+        }
+
+        /* Product Card */
+        .product-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+            min-width: 200px;
+            max-width: 220px;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .product-card img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .product-card .badge-discount {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: var(--secondary-gradient);
+            border-radius: 6px;
+            padding: 3px 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .add-to-cart-btn {
+            background: var(--success-gradient);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.75rem;
+            transition: all 0.3s ease;
+        }
+
+        .add-to-cart-btn:hover {
+            transform: scale(1.05);
+            color: white;
+        }
+
+        /* Order Status Timeline */
+        .order-timeline {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin: 15px 0;
+        }
+
+        .order-timeline::before {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .timeline-step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+
+        .timeline-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            margin-bottom: 5px;
+        }
+
+        .timeline-step.completed .timeline-dot {
+            background: var(--success-gradient);
+        }
+
+        .timeline-step.active .timeline-dot {
+            background: var(--primary-gradient);
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.6);
+        }
+
+        .timeline-label {
+            font-size: 0.65rem;
+            color: rgba(255, 255, 255, 0.5);
+            text-align: center;
+        }
+
+        .timeline-step.completed .timeline-label,
+        .timeline-step.active .timeline-label {
+            color: white;
+        }
+
+        /* Cart Sidebar */
+        .cart-sidebar {
+            position: fixed;
+            right: -350px;
+            top: 0;
+            width: 350px;
+            height: 100vh;
+            background: rgba(20, 20, 40, 0.98);
+            backdrop-filter: blur(20px);
+            border-left: 1px solid var(--glass-border);
+            transition: right 0.3s ease;
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1040;
+        }
+
+        .cart-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--secondary-gradient);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .products-scroll {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 10px 0;
+        }
+
+        .products-scroll::-webkit-scrollbar {
+            height: 4px;
+        }
+
+        .products-scroll::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.5);
+            border-radius: 2px;
+        }
+
+        @media (max-width: 991px) {
+            .info-panel {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container-fluid py-3">
+        <div class="row g-3 justify-content-center animate-fade-in">
+            <!-- Left Info Panel -->
+            <div class="col-lg-3 info-panel">
+                <div class="glass-card p-3 h-100">
+                    <div class="d-flex align-items-center gap-2 mb-4">
+                        <div class="logo-icon"><i class="fas fa-robot"></i></div>
+                        <h1 class="h5 text-white mb-0">Shop<span style="color: #667eea;">Bot</span></h1>
+                    </div>
+
+                    <h2 class="h5 text-white fw-bold mb-2">Your AI Shopping Assistant</h2>
+                    <p class="text-white-50 small mb-4">Get instant help with products, orders, and more.</p>
+
+                    <div class="d-flex flex-column gap-2">
+                        <div class="feature-card d-flex align-items-center gap-2 p-2"
+                            onclick="sendQuickMessage('Show me popular products')">
+                            <div class="feature-icon"><i class="fas fa-star"></i></div>
+                            <div>
+                                <h6 class="text-white mb-0 small">Popular Products</h6>
+                                <small class="text-white-50" style="font-size: 0.7rem;">Trending items</small>
+                            </div>
+                        </div>
+
+                        <div class="feature-card d-flex align-items-center gap-2 p-2"
+                            onclick="sendQuickMessage('Track my order')">
+                            <div class="feature-icon"><i class="fas fa-truck"></i></div>
+                            <div>
+                                <h6 class="text-white mb-0 small">Track Order</h6>
+                                <small class="text-white-50" style="font-size: 0.7rem;">Real-time updates</small>
+                            </div>
+                        </div>
+
+                        <div class="feature-card d-flex align-items-center gap-2 p-2"
+                            onclick="sendQuickMessage('What discounts are available?')">
+                            <div class="feature-icon"><i class="fas fa-tags"></i></div>
+                            <div>
+                                <h6 class="text-white mb-0 small">Offers & Deals</h6>
+                                <small class="text-white-50" style="font-size: 0.7rem;">Save more</small>
+                            </div>
+                        </div>
+
+                        <div class="feature-card d-flex align-items-center gap-2 p-2"
+                            onclick="sendQuickMessage('I need help')">
+                            <div class="feature-icon"><i class="fas fa-headset"></i></div>
+                            <div>
+                                <h6 class="text-white mb-0 small">Support</h6>
+                                <small class="text-white-50" style="font-size: 0.7rem;">24/7 available</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Panel -->
+            <div class="col-lg-6">
+                <div class="glass-card chat-panel">
+                    <div class="chat-header p-3 d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center gap-2">
+                            <div class="bot-avatar">🤖</div>
+                            <div>
+                                <h6 class="text-white mb-0">ShopBot Assistant</h6>
+                                <div class="d-flex align-items-center gap-2 text-white-50 small">
+                                    <span class="status-dot"></span> Online
+                                </div>
+                            </div>
+                        </div>
+                        <button class="btn btn-light btn-sm position-relative" onclick="toggleCart()">
+                            <i class="fas fa-shopping-cart"></i>
+                            <span class="cart-badge" id="cartBadge">{{ cart_count }}</span>
+                        </button>
+                    </div>
+
+                    <div class="chat-messages p-3 d-flex flex-column gap-3" id="chatMessages">
+                        <div class="message bot d-flex gap-2">
+                            <div class="message-avatar">🤖</div>
+                            <div>
+                                <div class="message-content">
+                                    Hello! 👋 Welcome to <b>ShopBot</b>! I can help you:<br><br>
+                                    🛍️ Find products<br>
+                                    📦 Track orders<br>
+                                    🎉 Discover deals<br>
+                                    💬 Answer questions<br><br>
+                                    What are you looking for today?
+                                </div>
+                                <div class="message-time mt-1">Just now</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 px-3 pb-2">
+                        <button class="btn quick-btn py-1 px-3" onclick="sendQuickMessage('Show me phones')">📱
+                            Phones</button>
+                        <button class="btn quick-btn py-1 px-3" onclick="sendQuickMessage('Show me laptops')">💻
+                            Laptops</button>
+                        <button class="btn quick-btn py-1 px-3" onclick="sendQuickMessage('Track my order')">📦
+                            Track</button>
+                        <button class="btn quick-btn py-1 px-3" onclick="sendQuickMessage('Show discounts')">🏷️
+                            Offers</button>
+                    </div>
+
+                    <div class="p-3 bg-dark bg-opacity-25 d-flex gap-2">
+                        <input type="text" class="form-control chat-input py-2 px-3" id="messageInput"
+                            placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+                        <button class="send-btn d-flex align-items-center justify-content-center"
+                            onclick="sendMessage()">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cart Sidebar -->
+    <div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+    <div class="cart-sidebar" id="cartSidebar">
+        <div class="p-3 border-bottom border-secondary d-flex justify-content-between align-items-center">
+            <h5 class="text-white mb-0"><i class="fas fa-shopping-cart me-2"></i>Your Cart</h5>
+            <button class="btn btn-sm text-white" onclick="toggleCart()"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="flex-grow-1 overflow-auto p-3" id="cartItems">
+            <p class="text-white-50 text-center">Your cart is empty</p>
+        </div>
+        <div class="p-3 border-top border-secondary">
+            <div class="d-flex justify-content-between text-white mb-3">
+                <span>Total:</span>
+                <span class="fw-bold" id="cartTotal">₹0</span>
+            </div>
+            <button class="btn w-100" style="background: var(--success-gradient); color: white;" onclick="checkout()">
+                <i class="fas fa-check me-2"></i>Checkout
+            </button>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div class="modal fade" id="checkoutModal" tabindex="-1" data-bs-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content" style="background: var(--dark-bg); border: 1px solid rgba(255,255,255,0.1);">
+                <div class="modal-header border-0">
+                    <h5 class="text-white"><i class="fas fa-truck me-2"></i>Delivery Details</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="checkoutForm">
+                        <div class="mb-3">
+                            <label class="form-label text-white-50 small">Full Name *</label>
+                            <input type="text" class="form-control" id="customerName" placeholder="Enter your full name"
+                                required
+                                style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-white-50 small">Email Address *</label>
+                            <input type="email" class="form-control" id="customerEmail" placeholder="your@email.com"
+                                required
+                                style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-white-50 small">Phone Number *</label>
+                            <input type="tel" class="form-control" id="customerPhone" placeholder="+91 9876543210"
+                                required
+                                style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-white-50 small">Delivery Address *</label>
+                            <textarea class="form-control" id="customerAddress" rows="3"
+                                placeholder="Enter your complete delivery address" required
+                                style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label text-white-50 small">Pincode *</label>
+                            <input type="text" class="form-control" id="customerPincode" placeholder="e.g. 600001"
+                                pattern="[0-9]{6}" required
+                                style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white;">
+                        </div>
+                        <div class="p-3 rounded mb-3" style="background: rgba(102,126,234,0.1);">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-white-50">Subtotal:</span>
+                                <span class="text-white" id="modalSubtotal">₹0</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-white-50">Delivery:</span>
+                                <span class="text-success">FREE</span>
+                            </div>
+                            <hr class="border-secondary my-2">
+                            <div class="d-flex justify-content-between">
+                                <span class="text-white fw-bold">Total:</span>
+                                <span class="text-white fw-bold" id="modalTotal">₹0</span>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer border-0">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn" style="background: var(--success-gradient); color: white;"
+                        onclick="placeOrder()">
+                        <i class="fas fa-check-circle me-2"></i>Place Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Order Success Modal -->
+    <div class="modal fade" id="orderSuccessModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content text-center"
+                style="background: var(--dark-bg); border: 1px solid rgba(255,255,255,0.1);">
+                <div class="modal-body py-5">
+                    <div class="mb-4" style="font-size: 4rem;">🎉</div>
+                    <h4 class="text-white mb-3">Order Placed Successfully!</h4>
+                    <p class="text-white-50 mb-3">Your order has been confirmed</p>
+                    <div class="p-3 rounded mb-3" style="background: rgba(16,185,129,0.1);">
+                        <p class="text-white-50 small mb-1">Order ID</p>
+                        <h3 class="text-success mb-0" id="successOrderId">ORD-XXXXXXXX</h3>
+                    </div>
+                    <p class="text-white-50 small mb-0">📱 Order confirmation SMS sent to your phone</p>
+                    <p class="text-white-50 small">Track your order anytime using the Order ID above</p>
+                    <button class="btn mt-3" style="background: var(--primary-gradient); color: white;"
+                        data-bs-dismiss="modal" onclick="trackNewOrder()">
+                        <i class="fas fa-truck me-2"></i>Track My Order
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const messageInput = document.getElementById('messageInput');
+        let cartData = { items: [], total: 0, count: 0 };
+
+        function getCurrentTime() {
+            return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function addMessage(content, isUser = false, cards = []) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'} d-flex gap-2 ${isUser ? 'flex-row-reverse' : ''}`;
+
+            // Format text with markdown-like syntax
+            let formattedContent = content
+                .replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')
+                .replace(/\n/g, '<br>');
+
+            let cardsHtml = '';
+            if (cards.length > 0) {
+                cardsHtml = '<div class="products-scroll mt-2">';
+                cards.forEach(card => {
+                    if (card.type === 'product') {
+                        cardsHtml += renderProductCard(card);
+                    } else if (card.type === 'order_status') {
+                        cardsHtml += renderOrderStatus(card);
+                    } else if (card.type === 'cart') {
+                        cardsHtml += renderCartCard(card);
+                    }
+                });
+                cardsHtml += '</div>';
+            }
+
+            messageDiv.innerHTML = `
+                <div class="message-avatar">${isUser ? '👤' : '🤖'}</div>
+                <div ${isUser ? 'class="text-end"' : ''} style="max-width: 85%;">
+                    <div class="message-content">${formattedContent}</div>
+                    ${cardsHtml}
+                    <div class="message-time mt-1">${getCurrentTime()}</div>
+                </div>
+            `;
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function renderProductCard(product) {
+            const discountBadge = product.discount > 0 ? `<span class="badge-discount">${product.discount}% OFF</span>` : '';
+            const originalPrice = product.original_price ? `<s class="text-white-50 small">₹${product.original_price}</s>` : '';
+            // Use a gradient placeholder as fallback to prevent blinking
+            const placeholderImg = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwJSIgeTE9IjAlIiB4Mj0iMTAwJSIgeTI9IjEwMCUiPjxzdG9wIG9mZnNldD0iMCUiIHN0b3AtY29sb3I9IiM2NjdlZWEiLz48c3RvcCBvZmZzZXQ9IjEwMCUiIHN0b3AtY29sb3I9IiM3NjRiYTIiLz48L2xpbmVhckdyYWRpZW50PjwvZGVmcz48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjEyMCIgZmlsbD0idXJsKCNnKSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmaWxsPSJ3aGl0ZSIgZm9udC1zaXplPSIxNCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPvCfm5IgUHJvZHVjdDwvdGV4dD48L3N2Zz4=';
+            const imgSrc = product.image && product.image !== 'https://via.placeholder.com/150' ? product.image : placeholderImg;
+
+            return `
+                <div class="product-card flex-shrink-0 position-relative">
+                    ${discountBadge}
+                    <img src="${imgSrc}" alt="${product.name}" onload="this.dataset.loaded='true'" onerror="if(!this.dataset.failed){this.dataset.failed='true';this.src='${placeholderImg}';}">
+                    <div class="p-2">
+                        <h6 class="text-white small mb-1 text-truncate">${product.name}</h6>
+                        <div class="d-flex align-items-center gap-1 mb-1">
+                            <span class="text-warning small">★ ${product.rating}</span>
+                            <span class="text-white-50 small">| ${product.category}</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <span class="text-white fw-bold">₹${product.price}</span>
+                            ${originalPrice}
+                        </div>
+                        <button class="btn add-to-cart-btn w-100 py-1" onclick="addToCart(${product.id})">
+                            <i class="fas fa-cart-plus me-1"></i>Add
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+
+        function renderOrderStatus(order) {
+            let timelineHtml = order.timeline.map(step => `
+                <div class="timeline-step ${step.completed ? 'completed' : ''} ${step.active ? 'active' : ''}">
+                    <div class="timeline-dot">${step.completed ? '<i class="fas fa-check"></i>' : ''}</div>
+                    <span class="timeline-label">${step.label}</span>
+                </div>
+            `).join('');
+
+            let itemsHtml = order.items.map(item => `
+                <div class="d-flex justify-content-between small">
+                    <span class="text-white-50">${item.qty}x ${item.name}</span>
+                    <span class="text-white">₹${item.price}</span>
+                </div>
+            `).join('');
+
+            return `
+                <div class="p-3 mt-2" style="background: rgba(255,255,255,0.05); border-radius: 12px; width: 100%; max-width: 400px;">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-white fw-bold">${order.order_id}</span>
+                        <span class="text-white-50 small">${order.created_at}</span>
+                    </div>
+                    <div class="order-timeline">${timelineHtml}</div>
+                    <hr class="border-secondary my-2">
+                    ${itemsHtml}
+                    <hr class="border-secondary my-2">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-white">Total</span>
+                        <span class="text-white fw-bold">₹${order.total}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderCartCard(cart) {
+            if (cart.items.length === 0) {
+                return '<div class="p-3 text-white-50 text-center">Your cart is empty</div>';
+            }
+
+            let itemsHtml = cart.items.map(item => `
+                <div class="d-flex justify-content-between small">
+                    <span class="text-white-50">${item.qty}x ${item.name}</span>
+                    <span class="text-white">₹${item.price}</span>
+                </div>
+            `).join('');
+
+            return `
+                <div class="p-3 mt-2" style="background: rgba(255,255,255,0.05); border-radius: 12px; width: 100%; max-width: 300px;">
+                    <h6 class="text-white mb-2"><i class="fas fa-shopping-cart me-2"></i>Your Cart</h6>
+                    ${itemsHtml}
+                    <hr class="border-secondary my-2">
+                    <div class="d-flex justify-content-between">
+                        <span class="text-white">Total</span>
+                        <span class="text-white fw-bold">₹${cart.total}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showTypingIndicator() {
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message bot d-flex gap-2';
+            typingDiv.id = 'typingIndicator';
+            typingDiv.innerHTML = `
+                <div class="message-avatar">🤖</div>
+                <div class="typing-indicator"><span></span><span></span><span></span></div>
+            `;
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const el = document.getElementById('typingIndicator');
+            if (el) el.remove();
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            addMessage(message, true);
+            messageInput.value = '';
+            showTypingIndicator();
+
+            try {
+                const response = await fetch('/chat/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                    body: JSON.stringify({ message: message })
+                });
+
+                const data = await response.json();
+                removeTypingIndicator();
+                addMessage(data.response.text, false, data.response.cards || []);
+            } catch (error) {
+                removeTypingIndicator();
+                addMessage("Sorry, I'm having trouble connecting. Please try again.");
+                console.error('Error:', error);
+            }
+        }
+
+        function sendQuickMessage(message) {
+            messageInput.value = message;
+            sendMessage();
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') sendMessage();
+        }
+
+        async function addToCart(productId) {
+            try {
+                const response = await fetch('/api/cart/add/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                    body: JSON.stringify({ product_id: productId, quantity: 1 })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    updateCartUI(data.cart);
+                    showToast(data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        async function removeFromCart(itemId) {
+            try {
+                const response = await fetch('/api/cart/remove/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                    body: JSON.stringify({ item_id: itemId })
+                });
+                const data = await response.json();
+                if (data.success) updateCartUI(data.cart);
+            } catch (error) {
+                console.error('Error:', error);
+            }
+        }
+
+        function updateCartUI(cart) {
+            cartData = cart;
+            document.getElementById('cartBadge').textContent = cart.count;
+            document.getElementById('cartTotal').textContent = `₹${cart.total}`;
+
+            const cartItems = document.getElementById('cartItems');
+            if (cart.items.length === 0) {
+                cartItems.innerHTML = '<p class="text-white-50 text-center">Your cart is empty</p>';
+            } else {
+                cartItems.innerHTML = cart.items.map(item => `
+                    <div class="d-flex justify-content-between align-items-center p-2 mb-2" style="background: rgba(255,255,255,0.05); border-radius: 8px;">
+                        <div>
+                            <div class="text-white small">${item.name}</div>
+                            <div class="text-white-50 small">Qty: ${item.qty} | ₹${item.price}</div>
+                        </div>
+                        <button class="btn btn-sm text-danger" onclick="removeFromCart(${item.id})"><i class="fas fa-trash"></i></button>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function toggleCart() {
+            document.getElementById('cartSidebar').classList.toggle('open');
+            document.getElementById('cartOverlay').classList.toggle('open');
+        }
+
+        let lastOrderId = '';
+
+        async function checkout() {
+            if (cartData.count === 0) {
+                showToast('Your cart is empty!');
+                return;
+            }
+            // Update modal totals
+            document.getElementById('modalSubtotal').textContent = `₹${cartData.total}`;
+            document.getElementById('modalTotal').textContent = `₹${cartData.total}`;
+
+            // Close cart and open checkout modal
+            toggleCart();
+            const checkoutModal = new bootstrap.Modal(document.getElementById('checkoutModal'));
+            checkoutModal.show();
+        }
+
+        async function placeOrder() {
+            const form = document.getElementById('checkoutForm');
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                return;
+            }
+
+            const customerData = {
+                name: document.getElementById('customerName').value,
+                email: document.getElementById('customerEmail').value,
+                phone: document.getElementById('customerPhone').value,
+                address: document.getElementById('customerAddress').value,
+                pincode: document.getElementById('customerPincode').value
+            };
+
+            try {
+                const response = await fetch('/api/checkout/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCookie('csrftoken') },
+                    body: JSON.stringify(customerData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    lastOrderId = data.order_id;
+
+                    // Close checkout modal
+                    bootstrap.Modal.getInstance(document.getElementById('checkoutModal')).hide();
+
+                    // Reset form
+                    form.reset();
+
+                    // Update cart UI
+                    updateCartUI({ items: [], total: 0, count: 0 });
+
+                    // Show success modal
+                    document.getElementById('successOrderId').textContent = data.order_id;
+                    const successModal = new bootstrap.Modal(document.getElementById('orderSuccessModal'));
+                    successModal.show();
+
+                    // Add order confirmation to chat
+                    addMessage(`🎉 Order placed successfully! Your order ID is **${data.order_id}**. We've sent the confirmation to your phone.`, false, []);
+                } else {
+                    showToast(data.message || 'Failed to place order');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Failed to place order. Please try again.');
+            }
+        }
+
+        function trackNewOrder() {
+            if (lastOrderId) {
+                messageInput.value = `Track order ${lastOrderId}`;
+                sendMessage();
+            }
+        }
+
+
+        function showToast(message) {
+            const toast = document.createElement('div');
+            toast.className = 'position-fixed top-0 start-50 translate-middle-x mt-3 p-3 text-white rounded shadow';
+            toast.style.cssText = 'background: var(--success-gradient); z-index: 9999; animation: fadeInUp 0.3s ease;';
+            toast.innerHTML = `<i class="fas fa-check-circle me-2"></i>${message}`;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // Load cart on page load
+        fetch('/api/cart/')
+            .then(res => res.json())
+            .then(data => updateCartUI(data))
+            .catch(err => console.log('Cart load error:', err));
+    </script>
+</body>
+
+</html>

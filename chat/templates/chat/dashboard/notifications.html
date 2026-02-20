@@ -1,0 +1,62 @@
+{% extends 'chat/dashboard/base.html' %}
+
+{% block title %}Notifications{% endblock %}
+{% block page_title %}Notifications{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <span class="text-muted">{{ all_notifications|length }} notifications</span>
+    <button class="btn btn-outline-primary btn-sm" onclick="markAllRead()">
+        <i class="fas fa-check-double me-1"></i>Mark All as Read
+    </button>
+</div>
+
+<div class="data-table">
+    {% for notification in all_notifications %}
+    <div
+        class="p-3 border-bottom border-dark d-flex align-items-start gap-3 {% if not notification.is_read %}bg-opacity-10 bg-primary{% endif %}">
+        <div class="stat-icon {% if notification.type == 'order' %}primary{% elif notification.type == 'low_stock' %}warning{% elif notification.type == 'customer' %}success{% else %}secondary{% endif %}"
+            style="width: 40px; height: 40px; font-size: 1rem; flex-shrink: 0;">
+            {% if notification.type == 'order' %}<i class="fas fa-shopping-bag"></i>
+            {% elif notification.type == 'low_stock' %}<i class="fas fa-exclamation-triangle"></i>
+            {% elif notification.type == 'customer' %}<i class="fas fa-user-plus"></i>
+            {% else %}<i class="fas fa-bell"></i>{% endif %}
+        </div>
+        <div class="flex-grow-1">
+            <div class="d-flex justify-content-between">
+                <strong>{{ notification.title }}</strong>
+                <small class="text-muted">{{ notification.created_at|timesince }} ago</small>
+            </div>
+            <p class="mb-1 text-muted">{{ notification.message }}</p>
+            {% if notification.link %}
+            <a href="{{ notification.link }}" class="btn btn-sm btn-outline-primary">View</a>
+            {% endif %}
+        </div>
+    </div>
+    {% empty %}
+    <div class="p-5 text-center text-muted">
+        <i class="fas fa-bell-slash fa-3x mb-3"></i>
+        <p>No notifications yet</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function markAllRead() {
+        fetch('/dashboard/notifications/mark-read/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ ids: [] })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) location.reload();
+            });
+    }
+</script>
+{% endblock %}

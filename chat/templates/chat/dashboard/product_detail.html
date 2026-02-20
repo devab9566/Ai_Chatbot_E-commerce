@@ -1,0 +1,159 @@
+{% extends 'chat/dashboard/base.html' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+{% block page_title %}Product Details{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-5">
+        <!-- Product Info -->
+        <div class="data-table">
+            <div class="p-3 border-bottom border-dark d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">{{ product.name }}</h5>
+                <span class="badge {% if product.is_featured %}bg-warning{% else %}bg-secondary{% endif %}">
+                    {% if product.is_featured %}Featured{% else %}Regular{% endif %}
+                </span>
+            </div>
+            <div class="p-3">
+                <p class="text-muted mb-3">{{ product.description }}</p>
+
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <small class="text-muted">Price</small>
+                        <h4 class="mb-0">₹{{ product.price|floatformat:0 }}</h4>
+                        {% if product.original_price %}<s class="text-muted">
+                            ₹{{ product.original_price|floatformat:0 }}</s>{% endif %}
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Category</small>
+                        <h6 class="mb-0">{{ product.category.name }}</h6>
+                    </div>
+                </div>
+
+                <div class="row mb-3">
+                    <div class="col-6">
+                        <small class="text-muted">Rating</small>
+                        <h6 class="mb-0 text-warning"><i class="fas fa-star"></i> {{ product.rating }}</h6>
+                    </div>
+                    <div class="col-6">
+                        <small class="text-muted">Discount</small>
+                        <h6 class="mb-0 text-success">{{ product.discount_percent }}% OFF</h6>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <!-- Stock Management -->
+        <div class="data-table mb-4">
+            <div class="p-3 border-bottom border-dark">
+                <h6 class="mb-0"><i class="fas fa-warehouse me-2"></i>Stock Management</h6>
+            </div>
+            <div class="p-4">
+                <div class="row align-items-center mb-4">
+                    <div class="col-md-4 text-center">
+                        <div class="stat-icon {% if product.stock == 0 %}danger{% elif product.is_low_stock %}warning{% else %}success{% endif %} mx-auto mb-2"
+                            style="width: 80px; height: 80px; font-size: 1.5rem;">
+                            <i class="fas fa-box"></i>
+                        </div>
+                        <h2 class="mb-0">{{ product.stock }}</h2>
+                        <small class="text-muted">Current Stock</small>
+                    </div>
+                    <div class="col-md-8">
+                        <p class="mb-2">Low Stock Threshold: <strong>{{ product.low_stock_threshold }} units</strong>
+                        </p>
+                        <div class="progress mb-3" style="height: 10px;">
+                            {% widthratio product.stock product.low_stock_threshold 100 as stock_percent %}
+                            <div class="progress-bar {% if product.stock == 0 %}bg-danger{% elif product.is_low_stock %}bg-warning{% else %}bg-success{% endif %}"
+                                style="width: {% if stock_percent > 100 %}100{% else %}{{ stock_percent }}{% endif %}%;">
+                            </div>
+                        </div>
+
+                        <!-- Restock Form -->
+                        <div class="d-flex gap-2">
+                            <input type="number" class="form-control" id="restockQty" placeholder="Quantity" min="1"
+                                style="max-width: 120px;">
+                            <input type="text" class="form-control" id="restockNotes" placeholder="Notes (optional)">
+                            <button class="btn btn-success" onclick="restockProduct()">
+                                <i class="fas fa-plus me-1"></i>Restock
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stock History -->
+        <div class="data-table">
+            <div class="p-3 border-bottom border-dark">
+                <h6 class="mb-0"><i class="fas fa-history me-2"></i>Stock History</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-dark mb-0">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Change</th>
+                            <th>Before → After</th>
+                            <th>Notes</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in stock_logs %}
+                        <tr>
+                            <td>
+                                <span
+                                    class="badge {% if log.action == 'restock' %}bg-success{% elif log.action == 'sale' %}bg-primary{% else %}bg-secondary{% endif %}">
+                                    {{ log.get_action_display }}
+                                </span>
+                            </td>
+                            <td class="{% if log.quantity_change > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {{ log.quantity_change|stringformat:"+d" }}
+                            </td>
+                            <td>{{ log.quantity_before }} → {{ log.quantity_after }}</td>
+                            <td>{{ log.notes|default:"-" }}</td>
+                            <td>{{ log.created_at|date:"d M, H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No stock history</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function restockProduct() {
+        const quantity = document.getElementById('restockQty').value;
+        const notes = document.getElementById('restockNotes').value;
+
+        if (!quantity || quantity < 1) {
+            alert('Please enter a valid quantity');
+            return;
+        }
+
+        fetch('restock/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: JSON.stringify({ quantity: parseInt(quantity), notes: notes })
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+    }
+</script>
+{% endblock %}

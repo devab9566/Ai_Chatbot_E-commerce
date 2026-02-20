@@ -1,0 +1,143 @@
+{% extends 'chat/dashboard/base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<!-- Stats Grid -->
+<div class="row g-3 mb-4">
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small mb-1">Total Orders</div>
+                    <h3 class="mb-0">{{ total_orders }}</h3>
+                    <small class="text-success"><i class="fas fa-arrow-up"></i> {{ today_orders }} today</small>
+                </div>
+                <div class="stat-icon primary"><i class="fas fa-shopping-bag"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small mb-1">Total Revenue</div>
+                    <h3 class="mb-0">₹{{ total_revenue|floatformat:0 }}</h3>
+                    <small class="text-success"><i class="fas fa-arrow-up"></i> ₹{{ today_revenue|floatformat:0 }}
+                        today</small>
+                </div>
+                <div class="stat-icon success"><i class="fas fa-rupee-sign"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small mb-1">Customers</div>
+                    <h3 class="mb-0">{{ total_customers }}</h3>
+                    <small class="text-primary"><i class="fas fa-user-plus"></i> {{ new_customers_week }} this
+                        week</small>
+                </div>
+                <div class="stat-icon warning"><i class="fas fa-users"></i></div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <div class="text-muted small mb-1">Low Stock Items</div>
+                    <h3 class="mb-0">{{ low_stock_products }}</h3>
+                    <small class="text-danger"><i class="fas fa-exclamation-triangle"></i> {{ out_of_stock }} out of
+                        stock</small>
+                </div>
+                <div class="stat-icon danger"><i class="fas fa-box-open"></i></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Pending Orders Alert -->
+{% if pending_orders %}
+<div class="alert alert-warning d-flex align-items-center mb-4" role="alert">
+    <i class="fas fa-clock me-2"></i>
+    <strong>{{ pending_orders }} orders</strong>&nbsp;need attention!
+    <a href="{% url 'dashboard_orders' %}?status=pending" class="ms-auto btn btn-sm btn-warning">View Orders</a>
+</div>
+{% endif %}
+
+<div class="row g-3">
+    <!-- Recent Orders -->
+    <div class="col-lg-8">
+        <div class="data-table">
+            <div class="p-3 d-flex justify-content-between align-items-center border-bottom border-dark">
+                <h6 class="mb-0"><i class="fas fa-shopping-bag me-2"></i>Recent Orders</h6>
+                <a href="{% url 'dashboard_orders' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-dark table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Customer</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                        <tr>
+                            <td><strong>{{ order.order_id }}</strong></td>
+                            <td>{{ order.customer_name }}</td>
+                            <td>₹{{ order.total_amount|floatformat:0 }}</td>
+                            <td><span class="badge-status badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                            <td>
+                                <a href="{% url 'dashboard_order_detail' order.id %}"
+                                    class="btn btn-sm btn-outline-light">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No orders yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Low Stock Alert -->
+    <div class="col-lg-4">
+        <div class="data-table h-100">
+            <div class="p-3 border-bottom border-dark">
+                <h6 class="mb-0"><i class="fas fa-exclamation-triangle text-warning me-2"></i>Low Stock Alert</h6>
+            </div>
+            <div class="p-3">
+                {% for product in low_stock_items %}
+                <div class="d-flex justify-content-between align-items-center mb-3 pb-3 border-bottom border-dark">
+                    <div>
+                        <div class="fw-medium">{{ product.name }}</div>
+                        <small class="text-muted">{{ product.category.name }}</small>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge {% if product.stock == 0 %}bg-danger{% else %}bg-warning{% endif %}">
+                            {{ product.stock }} left
+                        </span>
+                        <br>
+                        <a href="{% url 'dashboard_product_detail' product.id %}" class="small text-primary">Restock</a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted text-center mb-0">All products are well-stocked!</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'chat/dashboard/base.html' %}
+
+{% block title %}{{ customer.name }}{% endblock %}
+{% block page_title %}Customer Details{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <!-- Customer Card -->
+        <div class="data-table">
+            <div class="p-4 text-center border-bottom border-dark">
+                <div class="stat-icon primary mx-auto mb-3" style="width: 80px; height: 80px; font-size: 2rem;">
+                    {{ customer.name|first|upper }}
+                </div>
+                <h4 class="mb-1">{{ customer.name }}</h4>
+                <span
+                    class="badge {% if customer.status == 'VIP' %}bg-warning{% elif customer.status == 'Regular' %}bg-success{% else %}bg-secondary{% endif %}">
+                    {{ customer.status }} Customer
+                </span>
+            </div>
+            <div class="p-3">
+                <p class="mb-2"><i class="fas fa-envelope me-2 text-muted"></i>{{ customer.email }}</p>
+                {% if customer.phone %}<p class="mb-2"><i class="fas fa-phone me-2 text-muted"></i>{{ customer.phone }}
+                </p>{% endif %}
+                {% if customer.address %}<p class="mb-2"><i class="fas fa-map-marker-alt me-2 text-muted"></i>
+                    {{ customer.address }}</p>{% endif %}
+                <hr class="border-dark">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h4 class="mb-0">{{ customer.total_orders }}</h4>
+                        <small class="text-muted">Orders</small>
+                    </div>
+                    <div class="col-6">
+                        <h4 class="mb-0">₹{{ customer.total_spent|floatformat:0 }}</h4>
+                        <small class="text-muted">Spent</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <!-- Order History -->
+        <div class="data-table">
+            <div class="p-3 border-bottom border-dark">
+                <h6 class="mb-0"><i class="fas fa-shopping-bag me-2"></i>Order History</h6>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-dark mb-0">
+                    <thead>
+                        <tr>
+                            <th>Order ID</th>
+                            <th>Items</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'dashboard_order_detail' order.id %}" class="text-primary">
+                                    {{ order.order_id }}
+                                </a>
+                            </td>
+                            <td>{{ order.items.count }} items</td>
+                            <td>₹{{ order.total_amount|floatformat:0 }}</td>
+                            <td><span class="badge-status badge-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                            <td>{{ order.created_at|date:"d M Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No orders yet</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

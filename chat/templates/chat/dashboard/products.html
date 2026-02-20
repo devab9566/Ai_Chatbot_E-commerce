@@ -1,0 +1,280 @@
+{% extends 'chat/dashboard/base.html' %}
+
+{% block title %}Products{% endblock %}
+{% block page_title %}Product Management{% endblock %}
+
+{% block content %}
+<!-- Filters -->
+<div class="data-table mb-4">
+    <div class="p-3">
+        <form method="get" class="row g-2 align-items-center">
+            <div class="col-md-3">
+                <input type="text" name="search" class="form-control" placeholder="Search products..."
+                    value="{{ search }}">
+            </div>
+            <div class="col-md-2">
+                <select name="category" class="form-select">
+                    <option value="">All Categories</option>
+                    {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if category_filter == cat.id|stringformat:"s" %}selected{% endif %}>
+                        {{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <select name="stock" class="form-select">
+                    <option value="">All Stock</option>
+                    <option value="low" {% if stock_filter == 'low' %}selected{% endif %}>Low Stock</option>
+                    <option value="out" {% if stock_filter == 'out' %}selected{% endif %}>Out of Stock</option>
+                </select>
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary-gradient">Filter</button>
+                <a href="{% url 'dashboard_products' %}" class="btn btn-outline-secondary">Clear</a>
+                <button type="button" class="btn btn-success ms-2" onclick="openAddProductModal()">
+                    <i class="fas fa-plus"></i> Add Product
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Products Grid -->
+<div class="row g-3">
+    {% for product in products %}
+    <div class="col-md-6 col-lg-4 col-xl-3">
+        <div class="data-table h-100">
+            <div class="p-3">
+                <div class="d-flex justify-content-between mb-2">
+                    <span class="badge bg-secondary">{{ product.category.name }}</span>
+                    {% if product.stock == 0 %}
+                    <span class="badge bg-danger">Out of Stock</span>
+                    {% elif product.is_low_stock %}
+                    <span class="badge bg-warning">Low Stock</span>
+                    {% else %}
+                    <span class="badge bg-success">In Stock</span>
+                    {% endif %}
+                </div>
+                <h6 class="mb-2">{{ product.name }}</h6>
+                <p class="text-muted small mb-2">{{ product.description|truncatechars:50 }}</p>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <span class="h5 mb-0">₹{{ product.price|floatformat:0 }}</span>
+                        {% if product.original_price %}<s class="text-muted small ms-1">
+                            ₹{{ product.original_price|floatformat:0 }}</s>{% endif %}
+                    </div>
+                    <span class="text-warning"><i class="fas fa-star"></i> {{ product.rating }}</span>
+                </div>
+                <div class="d-flex justify-content-between align-items-center">
+                    <span
+                        class="{% if product.stock == 0 %}text-danger{% elif product.is_low_stock %}text-warning{% else %}text-success{% endif %}">
+                        <i class="fas fa-box"></i> {{ product.stock }} units
+                    </span>
+                    <a href="{% url 'dashboard_product_detail' product.id %}" class="btn btn-sm btn-outline-info"
+                        title="View Details">
+                        <i class="fas fa-eye"></i>
+                    </a>
+                    <button class="btn btn-sm btn-outline-primary" onclick="openEditProductModal(this)"
+                        data-id="{{ product.id }}" data-name="{{ product.name }}" data-price="{{ product.price }}"
+                        data-original-price="{{ product.original_price|default:'' }}" data-stock="{{ product.stock }}"
+                        data-category="{{ product.category.id }}" data-description="{{ product.description }}"
+                        data-low-stock="{{ product.low_stock_threshold }}"
+                        data-active="{{ product.is_active|yesno:'true,false' }}" title="Edit">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger"
+                        onclick="confirmDeleteProduct({{ product.id }}, '{{ product.name|escapejs }}')" title="Delete">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="data-table p-5 text-center text-muted">No products found</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Add/Edit Product Modal -->
+<div class="modal fade" id="productModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: var(--dark-card); border: 1px solid var(--dark-border);">
+            <div class="modal-header border-bottom border-dark">
+                <h5 class="modal-title" id="productModalTitle">Add Product</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="productForm" enctype="multipart/form-data">
+                    <input type="hidden" id="productId">
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Name</label>
+                        <input type="text" class="form-control" id="productName" required>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small text-white-50">Price</label>
+                            <input type="number" class="form-control" id="productPrice" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-white-50">Original Price</label>
+                            <input type="number" class="form-control" id="productOriginalPrice">
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-6">
+                            <label class="form-label small text-white-50">Stock</label>
+                            <input type="number" class="form-control" id="productStock" required>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small text-white-50">Low Stock Threshold</label>
+                            <input type="number" class="form-control" id="productThreshold" value="10">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Category</label>
+                        <select class="form-select" id="productCategory" required>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}">{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Description</label>
+                        <textarea class="form-control" id="productDescription" rows="3"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small text-white-50">Product Image</label>
+                        <input type="file" class="form-control" id="productImage" accept="image/*">
+                        <input type="text" class="form-control mt-2" id="productImageUrl"
+                            placeholder="Or enter Image URL" style="display:none;">
+                    </div>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="productActive" checked>
+                        <label class="form-check-label small text-white-50" for="productActive">Active Product</label>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer border-top border-dark">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary-gradient" onclick="saveProduct()">Save Product</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content" style="background: var(--dark-card); border: 1px solid var(--dark-border);">
+            <div class="modal-body text-center p-4">
+                <div class="stat-icon danger mx-auto mb-3" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                    <i class="fas fa-trash-alt"></i>
+                </div>
+                <h5>Delete Product?</h5>
+                <p class="text-muted small mb-4">Are you sure you want to delete <strong id="deleteProductName"
+                        class="text-white"></strong>? This action cannot be undone.</p>
+                <div class="d-flex justify-content-center gap-2">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-danger" onclick="deleteProduct()">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let deleteId = null;
+
+    function openAddProductModal() {
+        document.getElementById('productModalTitle').textContent = 'Add Product';
+        document.getElementById('productId').value = '';
+        document.getElementById('productForm').reset();
+        new bootstrap.Modal(document.getElementById('productModal')).show();
+    }
+
+    function openEditProductModal(btn) {
+        document.getElementById('productModalTitle').textContent = 'Edit Product';
+        document.getElementById('productId').value = btn.dataset.id;
+        document.getElementById('productName').value = btn.dataset.name;
+        document.getElementById('productPrice').value = btn.dataset.price;
+        document.getElementById('productOriginalPrice').value = btn.dataset.originalPrice;
+        document.getElementById('productStock').value = btn.dataset.stock;
+        document.getElementById('productCategory').value = btn.dataset.category;
+        document.getElementById('productDescription').value = btn.dataset.description;
+        document.getElementById('productThreshold').value = btn.dataset.lowStock;
+        document.getElementById('productActive').checked = btn.dataset.active === 'true';
+
+        // Handle image if needed, or assume placeholder if empty
+
+        new bootstrap.Modal(document.getElementById('productModal')).show();
+    }
+
+    function saveProduct() {
+        const id = document.getElementById('productId').value;
+        const url = id ? `/dashboard/products/${id}/edit/` : '/dashboard/products/create/';
+
+        const formData = new FormData();
+        formData.append('name', document.getElementById('productName').value);
+        formData.append('price', document.getElementById('productPrice').value);
+        formData.append('original_price', document.getElementById('productOriginalPrice').value);
+        formData.append('stock', document.getElementById('productStock').value);
+        formData.append('category', document.getElementById('productCategory').value);
+        formData.append('description', document.getElementById('productDescription').value);
+        formData.append('low_stock_threshold', document.getElementById('productThreshold').value);
+        formData.append('is_active', document.getElementById('productActive').checked);
+
+        const imageFile = document.getElementById('productImage').files[0];
+        if (imageFile) {
+            formData.append('image', imageFile);
+        } else {
+            const imageUrl = document.getElementById('productImageUrl').value;
+            if (imageUrl) formData.append('image', imageUrl);
+        }
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            },
+            body: formData
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(err => alert('Error saving product'));
+    }
+
+    function confirmDeleteProduct(id, name) {
+        deleteId = id;
+        document.getElementById('deleteProductName').textContent = name;
+        new bootstrap.Modal(document.getElementById('deleteModal')).show();
+    }
+
+    function deleteProduct() {
+        if (!deleteId) return;
+
+        fetch(`/dashboard/products/${deleteId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': getCookie('csrftoken')
+            }
+        })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            })
+            .catch(err => alert('Error deleting product'));
+    }
+</script>
+{% endblock %}
